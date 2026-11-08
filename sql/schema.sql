@@ -1,0 +1,12 @@
+CREATE TABLE IF NOT EXISTS accounts (
+  id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  public_id TEXT NOT NULL UNIQUE,
+  username_ciphertext TEXT NOT NULL,
+  email_ciphertext TEXT NOT NULL,
+  password_hash TEXT NOT NULL,
+  username_index CHAR(64) NOT NULL UNIQUE,
+  email_index CHAR(64) NOT NULL UNIQUE,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+REVOKE ALL ON TABLE accounts FROM PUBLIC;
