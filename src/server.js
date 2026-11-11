@@ -1,10 +1,11 @@
 const validate = (body, fields) => {
+  const allowedFields = new Set(fields);
+  if (Object.keys(body).some((field) => !allowedFields.has(field))) throw new Error("INVALID_INPUT");
   for (const field of fields) {
     if (typeof body[field] !== "string" || body[field].trim() === "") throw new Error("INVALID_INPUT");
   }
   if (body.username && (body.username.length < 3 || body.username.length > 64)) throw new Error("INVALID_INPUT");
   if (body.email && (body.email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(body.email))) throw new Error("INVALID_INPUT");
-  if (body.password && (body.password.length < 12 || body.password.length > 128)) throw new Error("INVALID_INPUT");
 };
 
 export const createRequestHandler = (authService, appConfig) => async (request, response) => {
@@ -29,13 +30,13 @@ export const createRequestHandler = (authService, appConfig) => async (request, 
     const body = await readRequestBody(request);
     const path = new URL(request.url, "http://localhost").pathname;
     if (path === "/sign-up") {
-      validate(body, ["username", "email", "password"]);
+      validate(body, ["username", "email"]);
       const result = await authService.signUp(body);
       response.writeHead(201, headers(allowedOrigin));
       response.end(JSON.stringify(result));
       return;
     }
-    validate(body, ["identifier", "password"]);
+    validate(body, ["email"]);
     const result = await authService.signIn(body);
     response.writeHead(200, headers(allowedOrigin));
     response.end(JSON.stringify(result));
