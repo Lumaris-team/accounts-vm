@@ -7,20 +7,20 @@ Backend d’authentification destiné à une VM Oracle Cloud et une base Postgre
 `POST /sign-up`
 
 ```json
-{"username":"alice","email":"alice@example.com","password":"un-mot-de-passe-de-12"}
+{"username":"alice","email":"alice@example.com"}
 ```
 
-Réponse `201`: `{"id":"..."}`. L’identifiant est généré par la VM et fait exactement 20 caractères.
+Réponse `201`: `{"username":"alice"}`.
 
 `POST /sign-in`
 
 ```json
-{"identifier":"alice","password":"un-mot-de-passe-de-12"}
+{"email":"alice@example.com"}
 ```
 
-`identifier` accepte le username ou l’adresse email. Réponse `200`: `{"id":"..."}`.
+La VM recherche l’adresse email et renvoie le username correspondant. Réponse `200`: `{"username":"alice"}`.
 
-Les mots de passe sont hachés avec `scrypt` et ne sont jamais chiffrés réversiblement. Username, email et identifiant sont chiffrés individuellement avec AES-256-GCM. Des HMAC (« blind indexes ») permettent de retrouver un compte sans stocker ces valeurs en clair. Les requêtes SQL sont paramétrées.
+La base ne contient que les paires username-adresse email, chiffrées individuellement avec AES-256-GCM. Des HMAC (« blind indexes ») permettent de retrouver une paire sans stocker ces valeurs en clair. Les requêtes SQL sont paramétrées.
 
 ## Installation locale ou sur la VM
 
