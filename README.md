@@ -18,7 +18,10 @@ Réponse `201`: `{"username":"alice"}`.
 {"email":"alice@example.com"}
 ```
 
-La VM recherche l’adresse email et renvoie le username correspondant. Réponse `200`: `{"username":"alice"}`.
+La VM recherche l’adresse email et renvoie le username correspondant. Si
+l’adresse n’existe pas, elle renvoie tout de même un pseudo plausible aléatoire
+afin de ne pas révéler l’existence d’un compte. Réponse `200`:
+`{"username":"alice"}`.
 
 La base ne contient que les paires username-adresse email, chiffrées individuellement avec AES-256-GCM. Des HMAC (« blind indexes ») permettent de retrouver une paire sans stocker ces valeurs en clair. Les requêtes SQL sont paramétrées.
 

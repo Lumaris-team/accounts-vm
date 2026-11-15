@@ -1,6 +1,16 @@
 import { createCrypto } from "./crypto.js";
 
 const normalize = (value) => value.trim().toLocaleLowerCase("en-US");
+const FALLBACK_PARTS = [
+  "lumen", "nova", "orion", "pixel", "atlas", "nimbus", "echo", "solis",
+  "aster", "cobalt", "vesta", "lyra",
+];
+const FALLBACK_SUFFIXES = ["bleu", "clair", "rapide", "calme", "libre", "serein"];
+
+const fallbackUsername = () => {
+  const pick = (items) => items[Math.floor(Math.random() * items.length)];
+  return `${pick(FALLBACK_PARTS)}-${pick(FALLBACK_SUFFIXES)}-${Math.floor(100 + Math.random() * 900)}`;
+};
 
 export const createAuthService = (pool, appConfig) => {
   const crypto = createCrypto(appConfig.masterKey);
@@ -40,7 +50,7 @@ export const createAuthService = (pool, appConfig) => {
     );
     const account = result.rows[0];
     if (!account) {
-      throw new Error("INVALID_CREDENTIALS");
+      return { username: fallbackUsername() };
     }
     return { username: crypto.decrypt(account.username_ciphertext) };
   };
