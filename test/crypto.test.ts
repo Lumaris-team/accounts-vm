@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { randomBytes } from "node:crypto";
-import { createCrypto } from "../src/crypto.js";
+import { createCrypto } from "../src/crypto.ts";
 
 test("encrypts and decrypts values with authenticated encryption", async () => {
   const crypto = createCrypto(randomBytes(32).toString("base64"));

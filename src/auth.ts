@@ -1,4 +1,4 @@
-import { createCrypto } from "./crypto.js";
+import { createCrypto } from "./crypto.ts";
 
 const normalize = (value) => value.trim().toLocaleLowerCase("en-US");
 const FALLBACK_PARTS = [

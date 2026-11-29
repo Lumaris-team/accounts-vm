@@ -1,8 +1,8 @@
 import { createServer } from "node:http";
-import { config } from "./config.js";
-import { createPool } from "./db.js";
-import { createAuthService } from "./auth.js";
-import { createRequestHandler } from "./server.js";
+import { config } from "./config.ts";
+import { createPool } from "./db.ts";
+import { createAuthService } from "./auth.ts";
+import { createRequestHandler } from "./server.ts";
 
 const pool = createPool(config);
 const authService = createAuthService(pool, config);

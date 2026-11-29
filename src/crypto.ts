@@ -7,9 +7,13 @@ import {
   scrypt as scryptCallback,
   timingSafeEqual,
 } from "node:crypto";
-import { promisify } from "node:util";
 
-const scrypt = promisify(scryptCallback);
+const scrypt = (password, salt, keylen, options = {}): Promise<Buffer> =>
+  new Promise((resolve, reject) =>
+    scryptCallback(password, salt, keylen, options, (err, derived) =>
+      err ? reject(err) : resolve(Buffer.from(derived as Uint8Array)),
+    ),
+  );
 const textEncoder = new TextEncoder();
 export const createCrypto = (masterKeyBase64) => {
   const masterKey = Buffer.from(masterKeyBase64, "base64");
