@@ -4,13 +4,13 @@
   "description": "Oracle Cloud VM authentication API",
   "packageManager": "npm@11.16.0",
   "engines": {
-    "node": ">=20"
+    "node": ">=22.18"
   },
   "type": "module",
   "main": "src/index.ts",
   "scripts": {
-    "dev": "node --watch src/index.js",
-    "start": "node src/index.js",
+    "dev": "node --watch src/index.ts",
+    "start": "node src/index.ts",
     "test": "node --test test/*.test.ts"
   },
   "dependencies": {
