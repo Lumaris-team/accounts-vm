@@ -6,7 +6,14 @@ import { createRequestHandler } from "./server.ts";
 
 const pool = createPool(config);
 const authService = createAuthService(pool, config);
-const server = createServer(createRequestHandler(authService, config));
+const server = createServer(
+  { maxHeaderSize: 16_384 },
+  createRequestHandler(authService, config),
+);
+// Slow or incomplete requests must not hold connections open.
+server.headersTimeout = 10_000;
+server.requestTimeout = 15_000;
+server.maxHeadersCount = 64;
 
 server.listen(config.port, config.host, () => {
   console.log(`Authentication API listening on ${config.host}:${config.port}`);

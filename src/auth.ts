@@ -7,9 +7,11 @@ const FALLBACK_PARTS = [
 ];
 const FALLBACK_SUFFIXES = ["bleu", "clair", "rapide", "calme", "libre", "serein"];
 
-const fallbackUsername = () => {
-  const pick = (items) => items[Math.floor(Math.random() * items.length)];
-  return `${pick(FALLBACK_PARTS)}-${pick(FALLBACK_SUFFIXES)}-${Math.floor(100 + Math.random() * 900)}`;
+// Same unknown address, same decoy: a name that changed on every call would
+// reveal that the account does not exist. The keyed digest is not predictable.
+const fallbackUsername = (digest) => {
+  const at = (offset) => Number.parseInt(digest.slice(offset, offset + 8), 16);
+  return `${FALLBACK_PARTS[at(0) % FALLBACK_PARTS.length]}-${FALLBACK_SUFFIXES[at(8) % FALLBACK_SUFFIXES.length]}-${100 + (at(16) % 900)}`;
 };
 
 export const createAuthService = (pool, appConfig) => {
@@ -50,7 +52,7 @@ export const createAuthService = (pool, appConfig) => {
     );
     const account = result.rows[0];
     if (!account) {
-      return { username: fallbackUsername() };
+      return { username: fallbackUsername(crypto.blindIndex(`decoy:${index}`)) };
     }
     return { username: crypto.decrypt(account.username_ciphertext) };
   };
