@@ -16,10 +16,3 @@ test("uses stable blind indexes without exposing the original value", () => {
   assert.equal(crypto.blindIndex("alice"), crypto.blindIndex("alice"));
   assert.notEqual(crypto.blindIndex("alice"), "alice");
 });
-
-test("hashes and verifies passwords", async () => {
-  const crypto = createCrypto(randomBytes(32).toString("base64"));
-  const hash = await crypto.hashPassword("a sufficiently long password");
-  assert.equal(await crypto.verifyPassword("a sufficiently long password", hash), true);
-  assert.equal(await crypto.verifyPassword("wrong password", hash), false);
-});

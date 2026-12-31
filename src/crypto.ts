@@ -4,16 +4,8 @@ import {
   createHmac,
   hkdfSync,
   randomBytes,
-  scrypt as scryptCallback,
-  timingSafeEqual,
 } from "node:crypto";
 
-const scrypt = (password, salt, keylen, options = {}): Promise<Buffer> =>
-  new Promise((resolve, reject) =>
-    scryptCallback(password, salt, keylen, options, (err, derived) =>
-      err ? reject(err) : resolve(Buffer.from(derived as Uint8Array)),
-    ),
-  );
 const textEncoder = new TextEncoder();
 export const createCrypto = (masterKeyBase64) => {
   const masterKey = Buffer.from(masterKeyBase64, "base64");
@@ -38,25 +30,5 @@ export const createCrypto = (masterKeyBase64) => {
   const blindIndex = (value) =>
     createHmac("sha256", indexKey).update(textEncoder.encode(value)).digest("hex");
 
-  const hashPassword = async (password) => {
-    const salt = randomBytes(16);
-    const derived = await scrypt(password, salt, 64, { N: 16384, r: 8, p: 1 });
-    return `scrypt$16384$8$1$${salt.toString("base64")}$${Buffer.from(derived).toString("base64")}`;
-  };
-
-  const verifyPassword = async (password, encoded) => {
-    const [, n, r, p, saltEncoded, hashEncoded] = encoded.split("$");
-    if (!n || !r || !p || !saltEncoded || !hashEncoded) return false;
-    const expected = Buffer.from(hashEncoded, "base64");
-    const actual = Buffer.from(
-      await scrypt(password, Buffer.from(saltEncoded, "base64"), expected.length, {
-        N: Number(n),
-        r: Number(r),
-        p: Number(p),
-      }),
-    );
-    return actual.length === expected.length && timingSafeEqual(actual, expected);
-  };
-
-  return { encrypt, decrypt, blindIndex, hashPassword, verifyPassword };
+  return { encrypt, decrypt, blindIndex };
 };
